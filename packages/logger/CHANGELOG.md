@@ -1,5 +1,11 @@
 # @jamx/logger
 
+## 0.3.2
+
+### Patch Changes
+
+- 7bbc1da: Removes mutative APIs
+
 ## 0.3.1
 
 ### Patch Changes
