@@ -1,4 +1,4 @@
-import { Formatter, LogRecord, Transport } from "../core.js";
+import { LogRecord, Transport } from "../core.js";
 import { CompositeFormatter } from "../formatters/composite.js";
 
 export class CompositeTransport implements Transport {
@@ -18,14 +18,6 @@ export class CompositeTransport implements Transport {
         .map((_) => (typeof _ == "function" ? null : _.formatter))
         .filter((_) => !!_),
     );
-  }
-
-  set formatter(formatter: Formatter) {
-    this.transports.forEach((transport) => {
-      if (typeof transport !== "function") {
-        transport.formatter = formatter;
-      }
-    });
   }
 
   capture(log: LogRecord): void {

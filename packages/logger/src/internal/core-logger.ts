@@ -10,8 +10,8 @@ import {
 import { LoggerOptions } from "./types.js";
 
 export class CoreLogger implements ILogger {
-  private _transport: Transport;
-  private _processor?: Processor;
+  transport: Transport;
+  processor?: Processor;
   private readonly meta: LogMeta;
   private readonly clock: () => Date;
   private readonly minSeverity: Severity;
@@ -26,25 +26,9 @@ export class CoreLogger implements ILogger {
     assertMeta(meta, "Logger base metadata");
     this.clock = clock;
     this.meta = { ...meta };
-    this._processor = processor;
-    this._transport = transport;
+    this.processor = processor;
+    this.transport = transport;
     this.minSeverity = minSeverity;
-  }
-
-  get transport(): Transport {
-    return this._transport;
-  }
-
-  set transport(transport: Transport) {
-    this._transport = transport;
-  }
-
-  get processor(): Processor | undefined {
-    return this._processor;
-  }
-
-  set processor(processor: Processor | undefined) {
-    this._processor = processor;
   }
 
   log(severity: Severity, message: string, meta: LogMeta = {}): void {
@@ -64,16 +48,16 @@ export class CoreLogger implements ILogger {
 
     let processed_record = record;
 
-    if (this._processor) {
+    if (this.processor) {
       try {
-        processed_record = this._processor.process(record);
+        processed_record = this.processor.process(record);
       } catch {
         // Logging is best-effort. A processor must not break application code.
       }
     }
 
     try {
-      this._transport.capture(processed_record);
+      this.transport.capture(processed_record);
     } catch {
       // Transport and formatter failures must not break application code.
     }

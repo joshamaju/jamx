@@ -41,8 +41,8 @@ export class LineConsoleTransport implements Transport {
   private readonly pending_writes: string[] = [];
   private readonly interactive: boolean;
   private flush_scheduled = false;
-  private _formatter: Formatter;
   private closed = false;
+  formatter: Formatter;
 
   constructor({
     formatter,
@@ -52,23 +52,15 @@ export class LineConsoleTransport implements Transport {
     },
   }: Options) {
     this.interactive = interactive;
-    this._formatter = formatter;
+    this.formatter = formatter;
     this.write = write;
-  }
-
-  get formatter(): Formatter {
-    return this._formatter;
-  }
-
-  set formatter(formatter: Formatter) {
-    this._formatter = formatter;
   }
 
   capture(log: LogRecord): void {
     if (this.closed) return;
 
     const normalized_log = normalizeLog(log);
-    const output = this._formatter.format(normalized_log);
+    const output = this.formatter.format(normalized_log);
 
     if (!this.interactive) {
       this.enqueueWrite(`${output}\n`);
